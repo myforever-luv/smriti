@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For You ❤️</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Sacramento&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #ffe2e2;
+            font-family: 'Nunito', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- BACKGROUND BLOBS (The "Expensive" Look) --- */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(50px); /* Increased blur for softness */
+            opacity: 0.7;
+            z-index: 0;
+            animation: float 8s infinite ease-in-out alternate;
+        }
+        .blob-1 { width: 350px; height: 350px; background: #ff9a9e; top: -50px; left: -50px; }
+        .blob-2 { width: 300px; height: 300px; background: #fad0c4; bottom: -50px; right: -50px; }
+        .blob-3 { width: 200px; height: 200px; background: #ffdde1; top: 40%; left: 40%; opacity: 0.5; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(20px, 20px); }
+        }
+
+        /* --- THE GLASS CARD --- */
+        .container {
+            z-index: 10;
+            position: relative;
+            width: 85%;
+            max-width: 380px;
+            /* CRITICAL FIX: Lower opacity to see blobs through it */
+            background: rgba(255, 255, 255, 0.45); 
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 30px;
+            padding: 40px 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .gif_container {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .gif_container img {
+            width: 150px;
+            height: auto;
+            /* Adds a soft glow to the sticker */
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1)); 
+        }
+
+        h1 {
+            font-family: 'Sacramento', cursive;
+            font-size: 2.8rem;
+            color: #d63031;
+            margin-bottom: 10px;
+            line-height: 1.1;
+        }
+
+        p {
+            color: #636e72;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        /* --- BUTTONS --- */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            min-height: 60px;
+        }
+
+        .btn {
+            border: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* UPGRADE: Juicy Gradient Button */
+        #yesBtn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 71, 87, 0.4); /* Soft Red Shadow */
+            z-index: 20;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 71, 87, 0.5);
+        }
+
+        /* UPGRADE: Clean Outline Button */
+        #noBtn {
+            background: rgba(255, 255, 255, 0.8);
+            color: #ff4757;
+            border: 2px solid #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Moving State */
+        .moving {
+            position: fixed !important;
+            z-index: 1000 !important;
+            transition: left 0.15s ease-out, top 0.15s ease-out; /* Faster snap */
+        }
+
+        .hidden { display: none; }
+        .visible { display: block !important; animation: fadeIn 0.5s ease; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="container">
+        <div id="ask-screen">
+            <div class="gif_container">
+                <img src="https://media.tenor.com/fAAA6yX7wzMAAAAi/mocha-bear.gif" alt="Cute Bear">
+            </div>
+            
+            <h1>For You Smriti ❤️</h1>
+            <p>Will you be my Valentine?</p>
+
+            <div class="buttons">
+                <button class="btn" id="yesBtn">YES</button>
+                <button class="btn" id="noBtn">No</button>
+            </div>
+        </div>
+
+        <div id="success-screen" class="hidden">
+            <div class="gif_container">
+                <img src="https://media.tenor.com/J3iJd_a3J2gAAAAi/mocha-bear-hearts.gif" alt="Hugging Bears">
+            </div>
+            <h1>YAYYY! 🥰</h1>
+            <p>I knew you'd say yes!</p>
+            <p style="font-size: 0.9rem; opacity: 0.7;">(Screenshot this and send it to me)</p>
+        </div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const askScreen = document.getElementById('ask-screen');
+        const successScreen = document.getElementById('success-screen');
+
+        let clickCount = 0;
+        let currentScale = 1;
+        const phrases = ["No", "Are you sure?", "Really?", "Pookie please?", "Last chance!", "I'm gonna cry...", "You break my heart!", "Just click YES!"];
+
+        // --- MOVE BUTTON LOGIC ---
+        function moveButton() {
+            // 1. Move to body so it can't be trapped
+            if (noBtn.parentNode !== document.body) {
+                const rect = noBtn.getBoundingClientRect();
+                noBtn.style.left = rect.left + 'px';
+                noBtn.style.top = rect.top + 'px';
+                document.body.appendChild(noBtn);
+                noBtn.classList.add('moving');
+            }
+
+            // 2. Grow YES button (Max 2.5x to prevent layout breaking)
+            clickCount++;
+            if (currentScale < 2.5) {
+                currentScale += 0.2;
+                yesBtn.style.transform = `scale(${currentScale})`;
+            }
+
+            // 3. Change Text
+            noBtn.innerText = phrases[Math.min(clickCount, phrases.length - 1)];
+
+            // 4. Calculate Safe Position
+            const padding = 60;
+            const w = window.innerWidth - noBtn.offsetWidth - padding;
+            const h = window.innerHeight - noBtn.offsetHeight - padding;
+            
+            // Random position but kept within safe bounds
+            noBtn.style.left = Math.max(padding, Math.random() * w) + 'px';
+            noBtn.style.top = Math.max(padding, Math.random() * h) + 'px';
+        }
+
+        // --- EVENT LISTENERS ---
+        // Handles Touch and Mouse perfectly
+        ['mouseover', 'touchstart', 'click'].forEach(evt => 
+            noBtn.addEventListener(evt, (e) => { 
+                e.preventDefault(); 
+                moveButton(); 
+            })
+        );
+
+        // --- SUCCESS LOGIC ---
+        yesBtn.addEventListener('click', () => {
+            askScreen.classList.add('hidden');
+            successScreen.classList.remove('hidden');
+            successScreen.classList.add('visible');
+            
+            // Remove the running button safely
+            if (noBtn.parentNode === document.body) document.body.removeChild(noBtn);
+            
+            launchConfetti();
+        });
+
+        // --- CONFETTI ---
+        function launchConfetti() {
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff4757', '#ff6b81', '#ffffff']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff4757', '#ff6b81', '#ffffff']
+                });
+
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+    </script>
+</body>
+</html>
